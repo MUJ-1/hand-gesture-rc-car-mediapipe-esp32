@@ -1,142 +1,130 @@
-🖐️ Hand Gesture Controlled RC Car (MediaPipe + ESP32 + Bluetooth)
+# Hand Gesture Controlled RC Car  
+**MediaPipe + ESP32 + Bluetooth**
 
-A real-time human–robot interaction system where an RC car is controlled using hand gestures captured from a laptop camera. Hand landmarks are detected using MediaPipe, interpreted into motion commands, transmitted over Bluetooth serial, and executed by an ESP32-based RC car.
+Real-time control of an RC car using hand gestures captured from a laptop webcam.  
+Hand landmarks are detected with **MediaPipe**, interpreted into motion commands, sent over Bluetooth Serial, and executed by an **ESP32**-based car.
 
-This project integrates computer vision, gesture logic, serial communication, and embedded motor control into a complete robotics pipeline.
+https://github.com/MUJ-1/hand-gesture-rc-car-mediapipe-esp32
 
-🧠 System Flow
+## System Flow
 Laptop Camera
-   ↓
-MediaPipe Hand Landmarks (21 points)
-   ↓
-Finger Counting + Thumb Direction Logic
-   ↓
-Character Command over Bluetooth Serial
-   ↓
-ESP32 Motor Control
-   ↓
-RC Car Motion
 
-🎮 Gesture Logic Implemented
+MediaPipe Hands (21 landmarks)
 
-Your control is based on two mechanisms:
+Gesture Logic (finger count + thumb direction)
 
-1) Finger Counting (Thumb Closed)
-Fingers Up	Command	Action
-3	F	Forward
-2	B	Backward
-4	S	Stop
-2) Thumb Direction (when above condition not met)
+Single-character command via Bluetooth
 
-Thumb displacement relative to its base joint determines turning/rolling:
+ESP32 → Motor Driver → DC Motors → RC Car Motion
 
-Thumb Movement	Command	Action
-Up	C	Right Roll (right motors off)
-Down	A	Left Roll (left motors off)
-Left	R	Turn Right
-Right	L	Turn Left
-🔤 Serial Command Protocol
+## Gesture Controls
 
-Single character commands are sent to ESP32:
+### 1. Finger Count Mode (Thumb closed / tucked)
 
-F → Forward
-B → Backward
-L → Left
-R → Right
-S → Stop
-A → Left Roll
-C → Right Roll
-Q → Quit
+| Fingers Up | Command | Action    |
+|------------|---------|-----------|
+| 3          | `F`     | Forward   |
+| 2          | `B`     | Backward  |
+| 4          | `S`     | Stop      |
 
-🛠️ Technologies Used
+### 2. Thumb Direction Mode (when finger count rule doesn't match)
 
-Vision & Gesture Detection
+| Thumb Direction (relative to base joint) | Command | Action            |
+|-------------------------------------------|---------|-------------------|
+| Up                                        | `C`     | Right Roll        |
+| Down                                      | `A`     | Left Roll         |
+| Left                                      | `R`     | Turn Right        |
+| Right                                     | `L`     | Turn Left         |
 
-Python
+**Global:**  
+`Q` → Quit / Emergency Stop
 
-OpenCV
+## Serial Command Protocol
 
-MediaPipe
+Single ASCII characters sent over Bluetooth:
 
-Custom HandTrackingModule
+- `F` → Forward  
+- `B` → Backward  
+- `L` → Turn Left  
+- `R` → Turn Right  
+- `S` → Stop  
+- `A` → Left Roll (right motors off)  
+- `C` → Right Roll (left motors off)  
+- `Q` → Quit
 
-Communication
+## Tech Stack
 
-PySerial Bluetooth communication
+- **Vision & Gesture**  
+  Python · OpenCV · MediaPipe · Custom HandTrackingModule
 
-Embedded System
+- **Communication**  
+  PySerial (Bluetooth Classic serial profile)
 
-ESP32
+- **Embedded**  
+  ESP32 · L298N / similar motor driver · DC geared motors
 
-Motor driver + DC motors
+## Repository Structure
+hand-gesture-rc-car/
 
-📂 Repository Structure
-.
-├── rc_blt.py              # Laptop vision + gesture + bluetooth sender
-├── Gesture_RC_Car.ino    # ESP32 firmware for motor control
-└── README.md
+├── rc_blt.py &emsp;&emsp;             # Laptop side: camera + gesture detection + Bluetooth sender
 
-▶️ Running the System
-1) ESP32 Side
+├── Gesture_RC_Car.ino &emsp;&emsp;      # ESP32 firmware: motor control & command parsing
 
-Upload Gesture_RC_Car.ino using Arduino IDE
+├── README.md &emsp;&emsp;
 
-Pair ESP32 Bluetooth with laptop
+└── (generated) gesture_rc_*.mp4 &emsp;&emsp;   # demo recordings
 
-2) Laptop Side
+## How to Run
 
-Install dependencies:
+### 1. ESP32 Setup
 
+1. Open `Gesture_RC_Car.ino` in Arduino IDE
+2. Select your ESP32 board and port
+3. Upload the sketch
+4. Pair the ESP32 Bluetooth device with your computer (usually appears as "ESP32_..." or custom name)
+
+### 2. Laptop / PC Setup
+
+#### Install Dependencies
+```bash
 pip install opencv-python mediapipe pyserial numpy
+```
 
-
-Update COM port inside rc_blt.py:
-
-PORT = "COM21"
+#### Configure Port
+Edit the port settings in `rc_blt.py`:
+```python
+PORT = "COM21"          # Windows: "COMx" • Linux/macOS: "/dev/rfcomm0" or "/dev/tty..."
 BAUD = 115200
+```
 
-
-Run:
-
+#### Launch
+```bash
 python rc_blt.py
+```
 
-📸 Output Visualization
+### What You’ll See
+- Live video feed with overlays
+- Number of fingers detected
+- Current FPS
+- Recognized gesture/command
+- Thumb displacement debug values
+- Automatic session recording (`gesture_rc_*.mp4`)
 
-The system overlays on video:
+### Key Learning Outcomes
+- Real-time hand landmark detection & geometric gesture interpretation
+- Low-latency Bluetooth serial robot control
+- Seamless integration of CV perception with embedded actuation
+- Touchless human–robot interface (no wearables)
 
-Total fingers detected
+### Possible Improvements
+- Switch to Wi-Fi (ESP-NOW / WebSocket) for better range
+- Variable speed via palm openness or finger extension ratio
+- Add ultrasonic / ToF obstacle avoidance
+- Temporal smoothing / command debounce for jitter reduction
+- Multi-user gesture calibration
 
-Current FPS
-
-Interpreted gesture/command
-
-Thumb displacement values (for debugging)
-
-A video of the session is also recorded (gesture_rc_2.mp4).
-
-🎯 What This Project Demonstrates
-
-Real-time hand landmark processing
-
-Gesture interpretation using geometric relations of landmarks
-
-Low-latency Bluetooth serial control
-
-Integration of perception with embedded actuation
-
-Practical human–robot interaction without wearable devices
-
-🔮 Possible Improvements
-
-Replace Bluetooth with WiFi for longer range
-
-Add speed control using gesture intensity
-
-Add obstacle avoidance sensors
-
-Improve gesture robustness using temporal filtering
-
-👤 Author
-
-Muhammad Umair Javed
+### Author
+**Muhammad Umair Javed**  
 Mechatronics Engineer | Robotics & Robot Perception Enthusiast
+
+⭐ Feel free to star the repo if you like the project!
